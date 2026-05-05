@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OmniSearch AI — Moteur de Recherche Universel</title>
+<meta name="description" content="OmniSearch AI — Votre assistant de recherche intelligent dans tous les domaines du savoir humain.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8CC7A;
+  --gold-dim: #8B6E2E;
+  --gold-faint: rgba(201,168,76,0.08);
+  --bg-deep: #090910;
+  --bg-mid: #0F0F18;
+  --bg-panel: #14141E;
+  --bg-card: #1A1A28;
+  --bg-input: #20202E;
+  --bg-hover: #1E1E2C;
+  --border: rgba(201,168,76,0.14);
+  --border-hover: rgba(201,168,76,0.38);
+  --border-subtle: rgba(255,255,255,0.05);
+  --text: #EDE9E1;
+  --text-dim: #9B9380;
+  --text-faint: #4A4840;
+  --accent-blue: #4A9EFF;
+  --accent-teal: #2DCFB3;
+  --accent-purple: #9B7FFF;
+  --red: #FF5C5C;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --sidebar-w: 250px;
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.2); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(201,168,76,0.4); }
+
+/* ─── NAVBAR ─── */
+nav {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  background: rgba(9,9,16,0.97);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 200;
+  flex-shrink: 0;
+  backdrop-filter: blur(12px);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.logo-icon {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--gold-dim) 0%, var(--gold) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 12px rgba(201,168,76,0.3);
+}
+.logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+.logo-text em { color: var(--gold); font-style: normal; }
+
+.nav-center {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 4px;
+}
+.nav-tab {
+  padding: 5px 18px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text-dim);
+  border: none;
+  background: transparent;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.nav-tab.active { background: var(--gold); color: #090910; font-weight: 600; }
+.nav-tab:hover:not(.active) { color: var(--text); background: var(--bg-hover); }
+
+.nav-right { display: flex; align-items: center; gap: 10px; }
+
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 4px 12px;
+  border-radius: 100px;
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  color: #090910;
+}
+
+.nav-icon-btn {
+  width: 34px; height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  transition: all 0.18s;
+}
+.nav-icon-btn:hover { border-color: var(--border-hover); color: var(--text); background: var(--bg-hover); }
+
+/* ─── LAYOUT ─── */
+.app-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-section { padding: 1rem 0.75rem 0.5rem; }
+
+.sidebar-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  padding: 0.5rem 0.5rem 0.3rem;
+}
+
+.domain-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s;
+  position: relative;
+}
+.domain-btn:hover { background: var(--bg-hover); color: var(--text); }
+.domain-btn.active {
+  background: rgba(201,168,76,0.1);
+  color: var(--gold-light);
+  font-weight: 500;
+}
+.domain-btn .d-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+.domain-btn .d-label { flex: 1; }
+.domain-btn .d-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex-shrink: 0;
+  display: none;
+}
+.domain-btn.active .d-dot { display: block; }
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0.5rem 0.75rem;
+}
+
+/* ─── HISTORY PANEL ─── */
+.sidebar-history {
+  padding: 0 0.75rem 0.5rem;
+}
+.history-item {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--text-dim);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.15s;
+}
+.history-item:hover { background: var(--bg-hover); color: var(--text); }
+.history-empty {
+  font-size: 12px;
+  color: var(--text-faint);
+  padding: 6px 10px;
+  font-style: italic;
+}
+
+/* ─── CHAT AREA ─── */
+.chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-mid);
+  position: relative;
+}
+
+/* ─── WELCOME SCREEN ─── */
+.welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 2rem;
+  gap: 1.75rem;
+  text-align: center;
+  overflow-y: auto;
+}
+
+.welcome-orb {
+  width: 88px; height: 88px;
+  border-radius: 50%;
+  background: conic-gradient(from 180deg at 50% 50%, #8B6E2E 0deg, #C9A84C 120deg, #E8CC7A 200deg, #8B6E2E 360deg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.2rem;
+  position: relative;
+  animation: spin-hue 8s linear infinite;
+}
+.welcome-orb::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--bg-mid);
+  display: flex; align-items: center; justify-content: center;
+}
+.welcome-orb-inner {
+  position: relative; z-index: 2;
+  font-size: 2rem;
+}
+@keyframes spin-hue {
+  from { filter: hue-rotate(0deg); }
+  to { filter: hue-rotate(360deg); }
+}
+
+.welcome-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+.welcome-title span { color: var(--gold); }
+
+.welcome-sub {
+  font-size: 14.5px;
+  color: var(--text-dim);
+  max-width: 500px;
+  line-height: 1.75;
+}
+
+.stats-row {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+.stat-lbl { font-size: 11px; color: var(--text-faint); margin-top: 2px; }
+.stat-sep { width: 1px; height: 36px; background: var(--border); }
+
+.suggestions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  max-width: 580px;
+  width: 100%;
+}
+.suggestion-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  font-family: 'DM Sans', sans-serif;
+}
+.suggestion-card:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+  background: var(--gold-faint);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(201,168,76,0.08);
+}
+.suggestion-card .s-icon { font-size: 1.2rem; margin-bottom: 6px; display: block; }
+.suggestion-card .s-text { display: block; }
+
+/* ─── MESSAGES ─── */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.75rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  scroll-behavior: smooth;
+}
+
+.msg-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.msg {
+  display: flex;
+  gap: 12px;
+  animation: fadeUp 0.3s ease;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg.user { flex-direction: row-reverse; align-self: flex-end; max-width: 75%; }
+.msg.ai { align-self: flex-start; max-width: 85%; }
+
+.msg-avatar {
+  width: 33px; height: 33px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.msg.user .msg-avatar {
+  background: var(--gold);
+  color: #090910;
+  font-size: 13px;
+}
+.msg.ai .msg-avatar {
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  color: #090910;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 10px rgba(201,168,76,0.25);
+}
+
+.msg-content { display: flex; flex-direction: column; gap: 4px; }
+
+.msg-bubble {
+  padding: 12px 17px;
+  border-radius: 16px;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+.msg.user .msg-bubble {
+  background: var(--gold);
+  color: #090910;
+  font-weight: 500;
+  border-radius: 16px 4px 16px 16px;
+}
+.msg.ai .msg-bubble {
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px 16px 16px 16px;
+}
+
+.msg-meta {
+  font-size: 11px;
+  color: var(--text-faint);
+  padding: 0 4px;
+}
+.msg.user .msg-meta { text-align: right; }
+
+.domain-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.22);
+  color: var(--gold-light);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 100px;
+  margin-bottom: 8px;
+}
+
+/* Code blocks */
+.msg-bubble pre {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 8px 0;
+  font-family: 'DM Mono', 'Courier New', monospace;
+}
+.msg-bubble code {
+  background: rgba(201,168,76,0.13);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: monospace;
+  color: var(--gold-light);
+}
+.msg-bubble pre code { background: transparent; padding: 0; color: inherit; }
+.msg-bubble strong { color: var(--gold-light); font-weight: 600; }
+.msg-bubble em { color: var(--text-dim); }
+.msg-bubble p { margin-bottom: 0.6rem; }
+.msg-bubble p:last-child { margin-bottom: 0; }
+.msg-bubble ul, .msg-bubble ol { padding-left: 1.4rem; margin: 6px 0; }
+.msg-bubble li { margin: 3px 0; }
+
+/* Action buttons */
+.msg-actions {
+  display: flex;
+  gap: 6px;
+  padding: 0 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.msg:hover .msg-actions { opacity: 1; }
+.action-btn {
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 11px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+}
+.action-btn:hover { border-color: var(--border-hover); color: var(--text); background: var(--bg-hover); }
+
+/* ─── TYPING ─── */
+.typing-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  animation: fadeUp 0.3s ease;
+}
+.typing-bubble {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px 16px 16px 16px;
+  padding: 14px 18px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.typing-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.35;
+  animation: tdot 1.3s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes tdot {
+  0%, 80%, 100% { transform: scale(1); opacity: 0.35; }
+  40% { transform: scale(1.35); opacity: 1; }
+}
+
+/* ─── INPUT AREA ─── */
+.input-area {
+  padding: 1rem 2rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-panel);
+  flex-shrink: 0;
+}
+
+.input-box {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 12px 12px 18px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  transition: border-color 0.22s;
+}
+.input-box:focus-within { border-color: var(--border-hover); }
+
+.chat-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14.5px;
+  resize: none;
+  max-height: 160px;
+  min-height: 22px;
+  line-height: 1.65;
+  padding: 2px 0;
+}
+.chat-input::placeholder { color: var(--text-faint); }
+
+.send-btn {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--gold);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  color: #090910;
+  transition: all 0.18s;
+  flex-shrink: 0;
+}
+.send-btn:hover { background: var(--gold-light); transform: scale(1.05); }
+.send-btn:disabled { opacity: 0.38; cursor: not-allowed; transform: none; }
+
+.input-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 0 2px;
+}
+.footer-left { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.16s;
+  white-space: nowrap;
+}
+.chip:hover { border-color: var(--border-hover); color: var(--text); }
+.chip.gold { border-color: rgba(201,168,76,0.35); color: var(--gold-light); background: rgba(201,168,76,0.06); }
+
+.char-count { font-size: 11px; color: var(--text-faint); white-space: nowrap; }
+
+/* ─── TOASTS ─── */
+.toast-container {
+  position: fixed;
+  bottom: 100px;
+  right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 9999;
+}
+.toast {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text);
+  animation: slideIn 0.3s ease;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.toast.success { border-color: rgba(45,207,179,0.4); color: var(--accent-teal); }
+.toast.error { border-color: rgba(255,92,92,0.4); color: var(--red); }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .nav-center { display: none; }
+  .messages { padding: 1rem; }
+  .input-area { padding: 0.75rem 1rem 1rem; }
+  .suggestions-grid { grid-template-columns: 1fr; }
+  .stats-row { gap: 1rem; }
+}
+
+/* ─── UTILITY ─── */
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-icon">✦</div>
+    <span class="logo-text">Omni<em>Search</em> AI</span>
+  </a>
+
+  <div class="nav-center">
+    <button class="nav-tab active" onclick="switchTab(this,'chat')">💬 Chat IA</button>
+    <button class="nav-tab" onclick="switchTab(this,'research')">🔍 Recherche</button>
+    <button class="nav-tab" onclick="switchTab(this,'analyse')">📊 Analyse</button>
+  </div>
+
+  <div class="nav-right">
+    <div class="badge">PREMIUM</div>
+    <button class="nav-icon-btn" title="Nouvelle conversation" onclick="newChat()">＋</button>
+    <button class="nav-icon-btn" title="Paramètres">⚙</button>
+  </div>
+</nav>
+
+<!-- ═══════════════ APP BODY ═══════════════ -->
+<div class="app-body">
+
+  <!-- ─── SIDEBAR ─── -->
+  <aside class="sidebar">
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Navigation</div>
+      <button class="domain-btn active" onclick="selectDomain(this,'all','Tous les domaines','🌐')">
+        <span class="d-icon">🌐</span>
+        <span class="d-label">Tous les domaines</span>
+        <span class="d-dot"></span>
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">🔬 Sciences & Tech</div>
+      <button class="domain-btn" onclick="selectDomain(this,'science','Sciences & Physique','🔬')">
+        <span class="d-icon">🔬</span><span class="d-label">Sciences & Physique</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'math','Mathématiques','📐')">
+        <span class="d-icon">📐</span><span class="d-label">Mathématiques</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'tech','Technologie & IA','💻')">
+        <span class="d-icon">💻</span><span class="d-label">Technologie & IA</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'medecine','Médecine & Santé','⚕️')">
+        <span class="d-icon">⚕️</span><span class="d-label">Médecine & Santé</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'chimie','Chimie & Biologie','⚗️')">
+        <span class="d-icon">⚗️</span><span class="d-label">Chimie & Biologie</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'astronomie','Astronomie & Espace','🌌')">
+        <span class="d-icon">🌌</span><span class="d-label">Astronomie & Espace</span><span class="d-dot"></span>
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">🏛️ Culture & Humanités</div>
+      <button class="domain-btn" onclick="selectDomain(this,'histoire','Histoire & Géographie','🏛️')">
+        <span class="d-icon">🏛️</span><span class="d-label">Histoire & Géographie</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'art','Art & Culture','🎨')">
+        <span class="d-icon">🎨</span><span class="d-label">Art & Culture</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'litterature','Littérature','📚')">
+        <span class="d-icon">📚</span><span class="d-label">Littérature</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'philosophie','Philosophie','🧠')">
+        <span class="d-icon">🧠</span><span class="d-label">Philosophie</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'musique','Musique','🎵')">
+        <span class="d-icon">🎵</span><span class="d-label">Musique</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'cinema','Cinéma & Séries','🎬')">
+        <span class="d-icon">🎬</span><span class="d-label">Cinéma & Séries</span><span class="d-dot"></span>
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">⚖️ Société & Économie</div>
+      <button class="domain-btn" onclick="selectDomain(this,'droit','Droit & Justice','⚖️')">
+        <span class="d-icon">⚖️</span><span class="d-label">Droit & Justice</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'economie','Économie & Finance','📊')">
+        <span class="d-icon">📊</span><span class="d-label">Économie & Finance</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'politique','Politique','🗳️')">
+        <span class="d-icon">🗳️</span><span class="d-label">Politique</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'environnement','Environnement','🌱')">
+        <span class="d-icon">🌱</span><span class="d-label">Environnement</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'psychologie','Psychologie','🧬')">
+        <span class="d-icon">🧬</span><span class="d-label">Psychologie</span><span class="d-dot"></span>
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">🌍 Pratique & Lifestyle</div>
+      <button class="domain-btn" onclick="selectDomain(this,'cuisine','Cuisine & Gastronomie','🍳')">
+        <span class="d-icon">🍳</span><span class="d-label">Cuisine & Gastronomie</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'sport','Sport & Bien-être','🏋️')">
+        <span class="d-icon">🏋️</span><span class="d-label">Sport & Bien-être</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'voyage','Voyage & Tourisme','✈️')">
+        <span class="d-icon">✈️</span><span class="d-label">Voyage & Tourisme</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'education','Éducation','🎓')">
+        <span class="d-icon">🎓</span><span class="d-label">Éducation</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'religion','Religion & Spiritualité','🕌')">
+        <span class="d-icon">🕌</span><span class="d-label">Religion & Spiritualité</span><span class="d-dot"></span>
+      </button>
+      <button class="domain-btn" onclick="selectDomain(this,'langues','Langues & Linguistique','🗣️')">
+        <span class="d-icon">🗣️</span><span class="d-label">Langues & Linguistique</span><span class="d-dot"></span>
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Récent</div>
+      <div class="sidebar-history" id="historyList">
+        <div class="history-empty">Aucune conversation</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ─── CHAT AREA ─── -->
+  <div class="chat-area">
+
+    <!-- WELCOME -->
+    <div class="welcome" id="welcomeScreen">
+      <div class="welcome-orb">
+        <span class="welcome-orb-inner">✦</span>
+      </div>
+
+      <div>
+        <h1 class="welcome-title">Bienvenue sur <span>OmniSearch</span> AI</h1>
+        <p class="welcome-sub" style="margin-top:0.75rem">
+          Votre assistant de recherche universel. Posez vos questions dans tous les domaines
+          du savoir humain — je vous fournis des réponses précises, structurées et détaillées.
+        </p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-num">20+</div>
+          <div class="stat-lbl">Domaines</div>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <div class="stat-num">∞</div>
+          <div class="stat-lbl">Questions</div>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <div class="stat-num">FR</div>
+          <div class="stat-lbl">Multilingue</div>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <div class="stat-num">24/7</div>
+          <div class="stat-lbl">Disponible</div>
+        </div>
+      </div>
+
+      <div class="suggestions-grid">
+        <div class="suggestion-card" onclick="askSuggestion('Explique-moi la relativité générale d\'Einstein simplement')">
+          <span class="s-icon">⚛️</span>
+          <span class="s-text">Explique la relativité générale simplement</span>
+        </div>
+        <div class="suggestion-card" onclick="askSuggestion('Quelles sont les principales causes de la Première Guerre mondiale ?')">
+          <span class="s-icon">🏛️</span>
+          <span class="s-text">Causes de la Première Guerre mondiale</span>
+        </div>
+        <div class="suggestion-card" onclick="askSuggestion('Comment fonctionne l\'intelligence artificielle générative et les LLM ?')">
+          <span class="s-icon">🤖</span>
+          <span class="s-text">Comment fonctionne l'IA générative ?</span>
+        </div>
+        <div class="suggestion-card" onclick="askSuggestion('Donne-moi une recette authentique de tiramisu avec les conseils de chef')">
+          <span class="s-icon">🍰</span>
+          <span class="s-text">Recette authentique de tiramisu</span>
+        </div>
+        <div class="suggestion-card" onclick="askSuggestion('Quelle est la différence entre le droit civil et le droit pénal ?')">
+          <span class="s-icon">⚖️</span>
+          <span class="s-text">Droit civil vs droit pénal</span>
+        </div>
+        <div class="suggestion-card" onclick="askSuggestion('Explique-moi les bases du trading et des marchés financiers')">
+          <span class="s-icon">📈</span>
+          <span class="s-text">Bases du trading et marchés financiers</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="messages hidden" id="messagesContainer"></div>
+
+    <!-- INPUT -->
+    <div class="input-area">
+      <div class="input-box">
+        <textarea
+          class="chat-input"
+          id="chatInput"
+          placeholder="Posez votre question dans n'importe quel domaine..."
+          rows="1"
+          maxlength="3000"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this); updateCharCount(this)"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Envoyer (Entrée)">➤</button>
+      </div>
+      <div class="input-footer">
+        <div class="footer-left">
+          <button class="chip gold" id="domainChip">🌐 Tous les domaines</button>
+          <button class="chip" onclick="newChat()">＋ Nouveau</button>
+          <button class="chip" onclick="exportChat()">⬇ Exporter</button>
+        </div>
+        <span class="char-count" id="charCount">0 / 3000</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+// ── STATE ──
+let currentDomain = 'all';
+let currentDomainLabel = 'Tous les domaines';
+let currentDomainIcon = '🌐';
+let isLoading = false;
+let conversationHistory = [];
+let allChats = [];
+let currentMode = 'chat';
+
+// ── SYSTEM PROMPT ──
+const BASE_SYSTEM = `Tu es OmniSearch AI, un assistant de recherche encyclopédique et universel de niveau expert. Tu réponds en français par défaut, sauf si l'utilisateur écrit dans une autre langue (auquel cas tu réponds dans sa langue).
+
+## Domaines couverts
+Tu maîtrises TOUS les domaines du savoir humain sans exception :
+Sciences (physique, chimie, biologie, mathématiques, astronomie, informatique), Technologie & Intelligence Artificielle, Médecine & Santé, Histoire, Géographie, Art, Littérature, Philosophie, Musique, Cinéma, Droit & Justice, Économie & Finance, Politique, Environnement & Écologie, Psychologie & Sociologie, Cuisine & Gastronomie, Sport & Bien-être, Voyages & Tourisme, Religion & Spiritualité, Langues & Linguistique, Architecture, et bien d'autres.
+
+## Style de réponse
+- Précis, factuel, sourcé quand pertinent
+- Structuré avec une introduction, développement clair, conclusion ou synthèse
+- Adapté au niveau apparent de la question (vulgarisé si besoin, technique si demandé)
+- Complet mais concis : 250-600 mots selon la complexité
+- Utilise du gras (**terme**) pour les concepts clés
+- Utilise des listes à puces pour les énumérations
+- Commence directement ta réponse sans formule de politesse répétitive
+- Sois honnête sur les limites de ta connaissance et sur ce qui est incertain
+
+## Capacités spéciales
+- Mode Recherche : analyse approfondie avec sources et perspectives multiples
+- Mode Analyse : décompose et analyse des textes, données, ou problèmes complexes
+- Multilingue : répond dans la langue de l'utilisateur`;
+
+function getDomainInstruction() {
+  if (currentDomain === 'all') return '';
+  return `\n\n## Domaine prioritaire sélectionné
+L'utilisateur a sélectionné : **${currentDomainLabel}**. Oriente tes connaissances et exemples en priorité vers ce domaine, tout en faisant des liens interdisciplinaires si pertinent.`;
+}
+
+function getModeInstruction() {
+  if (currentMode === 'research') {
+    return '\n\n## Mode Recherche activé\nFournis une analyse approfondie avec : contexte historique, état de l\'art actuel, perspectives multiples, et recommandations de sources.';
+  }
+  if (currentMode === 'analyse') {
+    return '\n\n## Mode Analyse activé\nDécompose méthodiquement le sujet ou texte fourni : identifie les éléments clés, les relations, les forces, les limites, et propose une synthèse structurée.';
+  }
+  return '';
+}
+
+// ── DOM HELPERS ──
+function showWelcome(show) {
+  document.getElementById('welcomeScreen').classList.toggle('hidden', !show);
+  document.getElementById('messagesContainer').classList.toggle('hidden', show);
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+
+// ── DOMAIN SELECTION ──
+function selectDomain(btn, domain, label, icon) {
+  document.querySelectorAll('.domain-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentDomain = domain;
+  currentDomainLabel = label;
+  currentDomainIcon = icon;
+  const chip = document.getElementById('domainChip');
+  chip.textContent = icon + ' ' + label;
+}
+
+// ── TAB SWITCH ──
+function switchTab(btn, mode) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  currentMode = mode;
+  const placeholders = {
+    chat: 'Posez votre question dans n\'importe quel domaine...',
+    research: 'Entrez un sujet pour une recherche approfondie et sourcée...',
+    analyse: 'Entrez un texte, données ou problème à analyser...'
+  };
+  document.getElementById('chatInput').placeholder = placeholders[mode];
+  showToast('Mode ' + btn.textContent.trim() + ' activé', 'success');
+}
+
+// ── INPUT ──
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+}
+
+function updateCharCount(el) {
+  document.getElementById('charCount').textContent = el.value.length + ' / 3000';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function askSuggestion(text) {
+  document.getElementById('chatInput').value = text;
+  autoResize(document.getElementById('chatInput'));
+  updateCharCount(document.getElementById('chatInput'));
+  sendMessage();
+}
+
+// ── CHAT ──
+function newChat() {
+  if (conversationHistory.length > 0) {
+    allChats.push({ history: conversationHistory, preview: conversationHistory[0]?.content?.slice(0, 50) + '…' });
+    updateHistory();
+  }
+  conversationHistory = [];
+  document.getElementById('messagesContainer').innerHTML = '';
+  showWelcome(true);
+}
+
+function updateHistory() {
+  const list = document.getElementById('historyList');
+  if (allChats.length === 0) {
+    list.innerHTML = '<div class="history-empty">Aucune conversation</div>';
+    return;
+  }
+  list.innerHTML = allChats.slice(-5).reverse().map((c, i) =>
+    `<div class="history-item" onclick="loadChat(${allChats.length - 1 - i})">📝 ${c.preview}</div>`
+  ).join('');
+}
+
+function loadChat(index) {
+  const chat = allChats[index];
+  if (!chat) return;
+  conversationHistory = chat.history;
+  document.getElementById('messagesContainer').innerHTML = '';
+  showWelcome(false);
+  conversationHistory.forEach(msg => {
+    renderMessage(msg.role === 'user' ? 'user' : 'ai', msg.content, false);
+  });
+}
+
+// ── RENDER MESSAGE ──
+function renderMessage(role, content, animate = true) {
+  showWelcome(false);
+  const container = document.getElementById('messagesContainer');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  if (!animate) div.style.animation = 'none';
+
+  const time = getTime();
+  const avatarContent = role === 'user' ? 'V' : '✦';
+
+  if (role === 'ai') {
+    const badge = currentDomain !== 'all'
+      ? `<div class="domain-badge">${currentDomainIcon} ${currentDomainLabel}</div>` : '';
+
+    div.innerHTML = `
+      <div class="msg-avatar">${avatarContent}</div>
+      <div class="msg-content">
+        ${badge}
+        <div class="msg-bubble">${formatMarkdown(content)}</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="msg-meta">${time} · OmniSearch AI</div>
+          <div class="msg-actions">
+            <button class="action-btn" onclick="copyText(this)" data-text="${escHtml(content).replace(/"/g,'&quot;')}">📋 Copier</button>
+          </div>
+        </div>
+      </div>`;
+  } else {
+    div.innerHTML = `
+      <div class="msg-avatar">V</div>
+      <div class="msg-content">
+        <div class="msg-bubble">${escHtml(content).replace(/\n/g,'<br>')}</div>
+        <div class="msg-meta">${time}</div>
+      </div>`;
+  }
+
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+// ── FORMAT MARKDOWN ──
+function formatMarkdown(text) {
+  return escHtml(text)
+    .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/^### (.+)$/gm, '<h4 style="color:var(--gold-light);font-size:13.5px;font-weight:600;margin:8px 0 4px;">$1</h4>')
+    .replace(/^## (.+)$/gm, '<h3 style="color:var(--gold-light);font-size:14.5px;font-weight:600;margin:10px 0 5px;">$1</h3>')
+    .replace(/^# (.+)$/gm, '<h2 style="color:var(--gold);font-size:16px;font-weight:600;margin:10px 0 6px;">$1</h2>')
+    .replace(/^[\-\*] (.+)$/gm, '<li style="margin:3px 0;">$1</li>')
+    .replace(/(<li[^>]*>.*<\/li>\n?)+/g, m => '<ul style="padding-left:1.3rem;margin:6px 0;">' + m + '</ul>')
+    .replace(/^(\d+)\. (.+)$/gm, '<li style="margin:3px 0;">$2</li>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>')
+    .replace(/^/, '<p>')
+    .replace(/$/, '</p>');
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── TYPING INDICATOR ──
+function showTyping() {
+  showWelcome(false);
+  const container = document.getElementById('messagesContainer');
+  const div = document.createElement('div');
+  div.className = 'typing-row';
+  div.id = 'typingIndicator';
+  div.innerHTML = `
+    <div class="msg-avatar" style="width:33px;height:33px;border-radius:50%;background:linear-gradient(135deg,#8B6E2E,#C9A84C);display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#090910;flex-shrink:0;margin-top:3px;box-shadow:0 2px 10px rgba(201,168,76,0.25);">✦</div>
+    <div class="typing-bubble">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+// ── SEND MESSAGE ──
+async function sendMessage() {
+  if (isLoading) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  if (text.length > 3000) { showToast('Message trop long (max 3000 caractères)', 'error'); return; }
+
+  isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('charCount').textContent = '0 / 3000';
+
+  renderMessage('user', text);
+  conversationHistory.push({ role: 'user', content: text });
+
+  showTyping();
+
+  try {
+    const systemPrompt = BASE_SYSTEM + getDomainInstruction() + getModeInstruction();
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: conversationHistory
+      })
+    });
+
+    removeTyping();
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error?.message || 'Erreur API ' + response.status);
+    }
+
+    const data = await response.json();
+    const aiText = data.content?.[0]?.text;
+
+    if (aiText) {
+      conversationHistory.push({ role: 'assistant', content: aiText });
+      renderMessage('ai', aiText);
+    } else {
+      renderMessage('ai', 'Désolé, aucune réponse reçue. Veuillez réessayer.');
+    }
+
+  } catch (err) {
+    removeTyping();
+    console.error(err);
+    renderMessage('ai', `**Erreur de connexion**\n\n${err.message || 'Impossible de joindre l\'API. Vérifiez votre connexion internet et réessayez.'}`);
+    showToast('Erreur : ' + (err.message || 'Connexion échouée'), 'error');
+  }
+
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+  input.focus();
+}
+
+// ── UTILITIES ──
+function copyText(btn) {
+  const text = btn.dataset.text;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copié';
+    setTimeout(() => { btn.textContent = '📋 Copier'; }, 1800);
+  });
+}
+
+function exportChat() {
+  if (conversationHistory.length === 0) { showToast('Aucune conversation à exporter', 'error'); return; }
+  const content = conversationHistory.map(m =>
+    (m.role === 'user' ? '👤 Vous:\n' : '✦ OmniSearch AI:\n') + m.content
+  ).join('\n\n---\n\n');
+  const blob = new Blob([`OmniSearch AI — Conversation\n${'='.repeat(40)}\nDomaine: ${currentDomainLabel}\nDate: ${new Date().toLocaleString('fr-FR')}\n${'='.repeat(40)}\n\n` + content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'omnisearch-conversation.txt'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('Conversation exportée', 'success');
+}
+
+function showToast(msg, type = '') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; }, 2500);
+  setTimeout(() => toast.remove(), 2800);
+}
+
+// ── INIT ──
+document.getElementById('chatInput').focus();
+</script>
+
+</body>
+</html>
